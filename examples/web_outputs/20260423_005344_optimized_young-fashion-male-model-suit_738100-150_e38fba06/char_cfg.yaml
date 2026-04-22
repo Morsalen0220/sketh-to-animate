@@ -1,0 +1,83 @@
+skeleton:
+- loc:
+  - 87
+  - 280
+  name: root
+  parent: null
+- loc:
+  - 87
+  - 280
+  name: hip
+  parent: root
+- loc:
+  - 80
+  - 117
+  name: torso
+  parent: hip
+- loc:
+  - 74
+  - 51
+  name: neck
+  parent: torso
+- loc:
+  - 27
+  - 119
+  name: right_shoulder
+  parent: torso
+- loc:
+  - 22
+  - 193
+  name: right_elbow
+  parent: right_shoulder
+- loc:
+  - 22
+  - 272
+  name: right_hand
+  parent: right_elbow
+- loc:
+  - 132
+  - 114
+  name: left_shoulder
+  parent: torso
+- loc:
+  - 153
+  - 172
+  name: left_elbow
+  parent: left_shoulder
+- loc:
+  - 148
+  - 246
+  name: left_hand
+  parent: left_elbow
+- loc:
+  - 59
+  - 283
+  name: right_hip
+  parent: root
+- loc:
+  - 64
+  - 383
+  name: right_knee
+  parent: right_hip
+- loc:
+  - 80
+  - 498
+  name: right_foot
+  parent: right_knee
+- loc:
+  - 116
+  - 277
+  name: left_hip
+  parent: root
+- loc:
+  - 137
+  - 377
+  name: left_knee
+  parent: left_hip
+- loc:
+  - 148
+  - 498
+  name: left_foot
+  parent: left_knee
+height: 539
+width: 196

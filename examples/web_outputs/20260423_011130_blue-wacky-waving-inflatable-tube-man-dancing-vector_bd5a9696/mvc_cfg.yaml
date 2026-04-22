@@ -1,0 +1,8 @@
+controller:
+  MODE: video_render
+  OUTPUT_VIDEO_PATH: D:\my ai\skethc anything\AnimatedDrawings\examples\web_outputs\20260423_011130_blue-wacky-waving-inflatable-tube-man-dancing-vector_bd5a9696\video.gif
+scene:
+  ANIMATED_CHARACTERS:
+  - character_cfg: D:\my ai\skethc anything\AnimatedDrawings\examples\web_outputs\20260423_011130_blue-wacky-waving-inflatable-tube-man-dancing-vector_bd5a9696\char_cfg.yaml
+    motion_cfg: D:\my ai\skethc anything\AnimatedDrawings\examples\config\motion\jumping_jacks.yaml
+    retarget_cfg: D:\my ai\skethc anything\AnimatedDrawings\examples\config\retarget\cmu1_pfp.yaml

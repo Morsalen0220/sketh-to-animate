@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animated Drawings Studio</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='web_app.css') }}">
+</head>
+<body>
+  <main class="studio-shell">
+    <section class="guide-card">
+      <div class="guide-head">
+        <div>
+          <div class="eyebrow">Animated Drawings</div>
+          <div class="step-text">STEP <span id="stepNumber">1</span>/5</div>
+        </div>
+        <button class="ghost-button" id="healthButton" type="button">Check Server</button>
+      </div>
+
+      <div class="progress-bar" aria-hidden="true">
+        <span class="is-active"></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <div class="copy-card">
+        <div class="step-chip" id="stepChip">Ready</div>
+        <h1 id="stepTitle">Upload a Drawing</h1>
+        <p class="lead" id="stepLead">Start with one clear character on a plain background.</p>
+
+        <div class="checklist-block">
+          <h2 id="checklistTitle">Checklist</h2>
+          <div id="checklistItems"></div>
+        </div>
+
+        <div class="example-block" id="exampleBlock"></div>
+      </div>
+
+      <div class="status-box" id="statusBox">
+        <strong>Ready</strong>
+        <span>Upload a drawing to begin the guided flow.</span>
+      </div>
+    </section>
+
+    <section class="workspace-card">
+      <div class="workspace-topbar">
+        <div>
+          <div class="eyebrow soft">Workspace</div>
+          <strong id="workspaceTitle">Upload</strong>
+        </div>
+        <div class="pill" id="workspacePill">Step 1</div>
+      </div>
+
+      <div class="workspace-body">
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="editorCanvas"></canvas>
+          <img id="gifPreview" alt="Animation preview">
+          <div class="empty-state" id="emptyState">
+            <div class="upload-mark" aria-hidden="true"></div>
+            <p>Your drawing and tools will appear here.</p>
+          </div>
+        </div>
+
+        <div class="tool-row" id="step1Panel">
+          <label class="upload-box">
+            <input id="drawingInput" type="file" accept="image/png,image/jpeg,image/webp">
+            <span class="upload-icon" aria-hidden="true"></span>
+            <strong>Choose Image</strong>
+            <small id="fileName">PNG, JPG, JPEG, or WEBP</small>
+          </label>
+        </div>
+
+        <div class="tool-row is-hidden" id="step3Panel">
+          <div class="tool-group">
+            <button class="icon-button is-active" id="maskAddButton" type="button" title="Add mask">+</button>
+            <button class="icon-button" id="maskEraseButton" type="button" title="Remove mask">-</button>
+          </div>
+          <div class="tool-group">
+            <button class="size-button" data-size="8" type="button">S</button>
+            <button class="size-button is-active" data-size="16" type="button">M</button>
+            <button class="size-button" data-size="28" type="button">L</button>
+            <button class="size-button" data-size="40" type="button">XL</button>
+          </div>
+          <button class="ghost-button" id="resetMaskButton" type="button">Reset Mask</button>
+        </div>
+
+        <div class="tool-row is-hidden" id="step4Panel">
+          <div class="hint-pill">Drag the joint points into place.</div>
+        </div>
+
+        <div class="tool-row is-hidden step5-stack" id="step5Panel">
+          <div class="motion-tabs" id="motionTabs">
+            <button class="tab-button is-active" type="button" data-group="All">All</button>
+            <button class="tab-button" type="button" data-group="Dance">Dance</button>
+            <button class="tab-button" type="button" data-group="Funny">Funny</button>
+            <button class="tab-button" type="button" data-group="Jumping">Jumping</button>
+            <button class="tab-button" type="button" data-group="Walking">Walking</button>
+          </div>
+          <div class="motion-picker" id="motionPicker">
+          {% for key, motion in motions.items() %}
+            <label class="motion-option" data-group="{{ motion.group }}">
+              <input type="radio" name="motionOption" value="{{ key }}" {% if loop.first %}checked{% endif %}>
+              <span>{{ motion.name }}</span>
+              <small>{{ motion.group }}</small>
+            </label>
+          {% endfor %}
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="secondary-button" id="prevButton" type="button">Previous</button>
+          <div class="nav-actions">
+            <a class="secondary-button disabled" id="downloadLink" href="#" download>Download GIF</a>
+            <button class="primary-button" id="nextButton" type="button">
+              <span class="button-spinner" aria-hidden="true"></span>
+              <span id="nextLabel">Next</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="asset-row" id="assetRow"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.STUDIO_MOTIONS = {{ motions | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='web_app.js') }}"></script>
+</body>
+</html>
