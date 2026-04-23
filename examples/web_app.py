@@ -15,6 +15,7 @@ import numpy as np
 import requests
 import yaml
 from flask import Flask, jsonify, render_template, request, send_from_directory
+from PIL import Image, ImageOps
 from werkzeug.exceptions import HTTPException
 from werkzeug.utils import secure_filename
 
@@ -189,6 +190,20 @@ def _resize_for_pipeline(image):
         return image
     scale = 1000 / np.max(image.shape[:2])
     return cv2.resize(image, (round(scale * image.shape[1]), round(scale * image.shape[0])))
+
+
+def _load_upload_image(path):
+    with Image.open(path) as pil_image:
+        pil_image = ImageOps.exif_transpose(pil_image)
+        image = np.asarray(pil_image)
+
+    if image.ndim == 2:
+        return image
+    if image.ndim == 3 and image.shape[2] == 3:
+        return cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+    if image.ndim == 3 and image.shape[2] == 4:
+        return cv2.cvtColor(image, cv2.COLOR_RGBA2BGRA)
+    raise RuntimeError(f"Unsupported uploaded image shape: {image.shape}")
 
 
 def _detect_bbox(image):
@@ -472,7 +487,7 @@ def create_session():
 
     upload_path = session_dir / "upload_raw.png"
     upload.save(upload_path)
-    image = cv2.imread(str(upload_path))
+    image = _load_upload_image(upload_path)
     if image is None:
         return jsonify({"error": "Could not read the uploaded image."}), 400
 

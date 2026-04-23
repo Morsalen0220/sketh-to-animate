@@ -232,6 +232,22 @@ def segment(img: np.ndarray):
     bridge_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
     binary_mask = cv2.morphologyEx(binary_mask, cv2.MORPH_CLOSE, close_kernel, iterations=2)
     binary_mask = cv2.morphologyEx(binary_mask, cv2.MORPH_OPEN, open_kernel, iterations=1)
+
+    # Keep a lighter-weight stroke mask around so thin line drawings do not
+    # get converted into chunky filled silhouettes.
+    stroke_mask = cv2.dilate(binary_mask, open_kernel, iterations=1)
+    stroke_mask = cv2.morphologyEx(stroke_mask, cv2.MORPH_CLOSE, open_kernel, iterations=1)
+
+    num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(stroke_mask, 8)
+    if num_labels > 1:
+        largest_component = int(np.max(stats[1:, cv2.CC_STAT_AREA]))
+        stroke_keep_threshold = max(24, int(largest_component * 0.015))
+        filtered_strokes = np.zeros_like(stroke_mask)
+        for label_idx in range(1, num_labels):
+            if stats[label_idx, cv2.CC_STAT_AREA] >= stroke_keep_threshold:
+                filtered_strokes[labels == label_idx] = 255
+        stroke_mask = filtered_strokes
+
     binary_mask = cv2.dilate(binary_mask, bridge_kernel, iterations=1)
 
     # Flood-fill from the borders to isolate true foreground regions.
@@ -265,7 +281,8 @@ def segment(img: np.ndarray):
     contour_sizes = []
     for contour in contours:
         contour_mask = np.zeros(candidate.shape, np.uint8)
-        cv2.fillPoly(contour_mask, [np.int32(contour)], 1)
+        contour_xy = np.stack((contour[:, 1], contour[:, 0]), axis=1)
+        cv2.fillPoly(contour_mask, [np.int32(contour_xy)], 1)
         size = int(np.count_nonzero(contour_mask))
         contour_masks.append(contour_mask)
         contour_sizes.append(size)
@@ -303,9 +320,32 @@ def segment(img: np.ndarray):
     mask = ndimage.binary_fill_holes(mask).astype(np.uint8)
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, open_kernel, iterations=1)
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, close_kernel, iterations=1)
-    mask = 255 * mask
 
-    return mask
+    # For sparse outline drawings, the filled mask can over-expand dramatically.
+    # In that case, prefer the stroke-preserving version instead of filling the
+    # interior empty space.
+    filled_area = int(np.count_nonzero(mask))
+    stroke_binary = (stroke_mask > 0).astype(np.uint8)
+    stroke_area = int(np.count_nonzero(stroke_binary))
+    line_art_mask = cv2.morphologyEx(stroke_binary, cv2.MORPH_CLOSE, open_kernel, iterations=1)
+    line_art_mask = cv2.dilate(line_art_mask, open_kernel, iterations=1)
+    line_art_mask = cv2.morphologyEx(line_art_mask, cv2.MORPH_OPEN, open_kernel, iterations=1)
+
+    coords = np.column_stack(np.where(stroke_binary > 0))
+    if len(coords) > 0:
+        min_y, min_x = coords.min(axis=0)
+        max_y, max_x = coords.max(axis=0)
+        bbox_area = max(1, (max_y - min_y + 1) * (max_x - min_x + 1))
+        stroke_occupancy = stroke_area / bbox_area
+    else:
+        stroke_occupancy = 1.0
+
+    expansion_ratio = filled_area / max(stroke_area, 1)
+    is_line_art = stroke_area > 0 and stroke_occupancy < 0.33 and expansion_ratio > 1.65
+    final_mask = line_art_mask if is_line_art else mask
+    final_mask = 255 * final_mask.astype(np.uint8)
+
+    return final_mask
 
 
 if __name__ == '__main__':
